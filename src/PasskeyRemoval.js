@@ -22,7 +22,7 @@ export default function PasskeyRemoval({ xauth }) {
     listPasskeys(xauth).then(data => {
       if (active) setKeys(data)
     }).catch(() => {
-      if (active) setMessage({ type: 'error', text: 'Passkey listesi alınamadı.' })
+      if (active) setMessage({ type: 'error', text: 'Giriş anahtarları yüklenemedi.' })
     })
     return () => { active = false }
   }, [xauth])
@@ -41,10 +41,10 @@ export default function PasskeyRemoval({ xauth }) {
     try {
       await removePasskey(xauth, selected._id, password)
       setKeys(keys => keys.filter(key => key._id !== selected._id))
-      setMessage({ type: 'success', text: 'Passkey silindi.' })
+      setMessage({ type: 'success', text: 'Giriş anahtarı silindi.' })
       close()
     } catch (err) {
-      setError(err.response?.data?.errorMessage || 'Passkey silinemedi. Lütfen tekrar deneyin.')
+      setError(err.response?.data?.errorMessage || 'Giriş anahtarı silinemedi. Lütfen tekrar deneyin.')
     } finally {
       setDeleting(false)
     }
@@ -56,17 +56,30 @@ export default function PasskeyRemoval({ xauth }) {
     }}>
       <Stack spacing={1.4}>
         <Typography sx={{ fontFamily: 'Open Sans', fontWeight: 800, fontSize: 18 }}>
-          Passkey kaldır
+          Şifresiz giriş
         </Typography>
         {message && <Alert severity={message.type}>{message.text}</Alert>}
         {!keys && !message && <Typography variant="body2">Yükleniyor…</Typography>}
-        {keys?.length === 0 && <Typography variant="body2">Kayıtlı passkey yok.</Typography>}
+        {keys?.length === 0 && <Typography variant="body2">Kayıtlı giriş anahtarınız yok.</Typography>}
         {keys?.map(key => (
           <Stack key={key._id} direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
-            <Typography variant="body2">
-              Eklenme tarihi {formatDate(key.createdAt)}
-              {key.lastUsedAt && <><br />Son giriş {formatDate(key.lastUsedAt)}</>}
-            </Typography>
+            <Stack spacing={0.5}>
+              <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                {key.registrationPlatform || 'Kurulum platformu bilinmiyor'}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                Eklendi {formatDate(key.createdAt)}
+                {key.lastUsedAt && (
+                  <><br />Son giriş {key.lastUsedPlatform && `${key.lastUsedPlatform} · `}{formatDate(key.lastUsedAt)}</>
+                )}
+              </Typography>
+              {key.deviceType === 'multiDevice' && (
+                <Typography variant="body2">Senkronize edildiği diğer cihazlarda da kullanılabilir.</Typography>
+              )}
+              {key.deviceType === 'singleDevice' && (
+                <Typography variant="body2">Bu anahtar tek bir cihazda saklanır.</Typography>
+              )}
+            </Stack>
             <Button color="error" variant="outlined" onClick={() => setSelected(key)}
               sx={{ textTransform: 'none' }}>
               Sil
@@ -77,10 +90,11 @@ export default function PasskeyRemoval({ xauth }) {
       <Dialog open={Boolean(selected)} onClose={deleting ? undefined : close}
         aria-labelledby="delete-passkey-title" maxWidth="xs" fullWidth>
         <form onSubmit={confirmDelete}>
-          <DialogTitle id="delete-passkey-title">Passkey silinsin mi?</DialogTitle>
+          <DialogTitle id="delete-passkey-title">Giriş anahtarı silinsin mi?</DialogTitle>
           <DialogContent>
             <DialogContentText>
-              {selected && formatDate(selected.createdAt)} tarihinde eklenen passkey ile artık giriş yapamayacaksınız.
+              {selected?.registrationPlatform && `${selected.registrationPlatform} üzerinden `}
+              {selected && formatDate(selected.createdAt)} tarihinde eklenen anahtarla artık giriş yapamayacaksınız.
               Silmeyi onaylamak için mevcut şifrenizi girin.
             </DialogContentText>
             <TextField label="Mevcut şifreniz" type="password" autoComplete="current-password"

@@ -21,8 +21,23 @@ const Passkey = mongoose.model('Passkey', new mongoose.Schema({
   publicKey: { type: Buffer, required: true },
   counter: { type: Number, required: true },
   createdAt: { type: Date, default: Date.now },
-  lastUsedAt: Date
+  registrationPlatform: String,
+  lastUsedAt: Date,
+  lastUsedPlatform: String,
+  deviceType: { type: String, enum: ['singleDevice', 'multiDevice'] }
 }))
+
+function getPlatform(req) {
+  const agent = req.get('user-agent') || ''
+  if (/iPhone|iPod/i.test(agent)) return 'iPhone'
+  if (/iPad/i.test(agent)) return 'iPad'
+  if (/Android/i.test(agent)) return 'Android'
+  if (/Windows/i.test(agent)) return 'Windows'
+  if (/Macintosh|Mac OS X/i.test(agent)) return 'macOS'
+  if (/CrOS/i.test(agent)) return 'ChromeOS'
+  if (/Linux/i.test(agent)) return 'Linux'
+  return undefined
+}
 
 const Challenge = mongoose.model('PasskeyChallenge', new mongoose.Schema({
   _id: String,
@@ -78,7 +93,8 @@ function verificationOptions(challenge, response) {
 
 router.get('/', authenticate, async (req, res) => {
   const keys = await Passkey.find({ userId: req.user._id })
-    .select('createdAt lastUsedAt').sort({ createdAt: -1 }).lean()
+    .select('createdAt registrationPlatform lastUsedAt lastUsedPlatform deviceType')
+    .sort({ createdAt: -1 }).lean()
   res.send(keys)
 })
 
@@ -106,7 +122,9 @@ router.post('/register/verify', authenticate, async (req, res) => {
   const { id, publicKey, counter } = result.registrationInfo.credential
   try {
     const key = await Passkey.create({
-      _id: id, userId: req.user._id, publicKey: Buffer.from(publicKey), counter
+      _id: id, userId: req.user._id, publicKey: Buffer.from(publicKey), counter,
+      registrationPlatform: getPlatform(req),
+      deviceType: result.registrationInfo.credentialDeviceType
     })
     res.status(201).send({ _id: key._id, createdAt: key.createdAt })
   } catch (error) {
@@ -141,7 +159,10 @@ router.post('/login/verify', async (req, res) => {
   const user = await User.findById(key.userId)
   if (!user) return res.sendStatus(400)
   const updated = await Passkey.updateOne({ _id: key._id, counter: key.counter }, {
-    counter: result.authenticationInfo.newCounter, lastUsedAt: new Date()
+    counter: result.authenticationInfo.newCounter,
+    lastUsedAt: new Date(),
+    lastUsedPlatform: getPlatform(req) || null,
+    deviceType: result.authenticationInfo.credentialDeviceType
   })
   if (!updated.matchedCount) return res.sendStatus(400)
   const xauth = await user.generateAuthToken()

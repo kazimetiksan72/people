@@ -20,6 +20,8 @@ import DialogActions from "@mui/material/DialogActions";
 import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
 import KeyRoundedIcon from "@mui/icons-material/KeyRounded";
+import FaceRoundedIcon from "@mui/icons-material/FaceRounded";
+import FingerprintRoundedIcon from "@mui/icons-material/FingerprintRounded";
 import { browserSupportsWebAuthn } from "@simplewebauthn/browser";
 
 import { useNavigate } from "react-router-dom";
@@ -253,6 +255,42 @@ const SignIn = () => {
       >
         <DialogTitle id="passkey-title">Bu cihazda şifresiz girişi açmak ister misiniz?</DialogTitle>
         <DialogContent>
+          <Box
+            aria-hidden="true"
+            sx={{
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              gap: 3,
+              py: 2,
+              mb: 2,
+              borderRadius: 3,
+              bgcolor: "#F1F6FC",
+              color: "#103B66",
+            }}
+          >
+            <Box
+              sx={{
+                display: "grid",
+                placeItems: "center",
+                width: 64,
+                height: 64,
+                border: "3px solid #C8A24A",
+                borderRadius: 2,
+                position: "relative",
+                "&::before, &::after": {
+                  content: '""',
+                  position: "absolute",
+                  bgcolor: "#F1F6FC",
+                },
+                "&::before": { inset: "-3px 12px" },
+                "&::after": { inset: "12px -3px" },
+              }}
+            >
+              <FaceRoundedIcon sx={{ fontSize: 48, zIndex: 1 }} />
+            </Box>
+            <FingerprintRoundedIcon sx={{ fontSize: 64 }} />
+          </Box>
           <DialogContentText id="passkey-description">
             Sonraki girişlerinizde Face ID, parmak izi veya cihaz PIN’inizi kullanabilirsiniz.
             Şimdi istemezseniz bir sonraki şifreli girişinizde tekrar soracağız.
