@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useRedux } from './redux/hooks'
 import { changeMyPassword, signOut } from './redux/requests'
+import PasskeySettings from './PasskeySettings'
 
 import {
   Alert,
@@ -228,6 +229,7 @@ const Security = () => {
       </Box>
 
       <Box sx={{ width: '100%', maxWidth: 760, mx: 'auto', px: { xs: 1.4, md: 2.4 } }}>
+        <PasskeySettings xauth={xauth} />
         <Paper
           elevation={0}
           sx={{

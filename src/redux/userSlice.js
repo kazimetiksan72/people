@@ -49,7 +49,6 @@ export const userSlice = createSlice({
             state.list = payload
         },
         setXAuth: (state, {payload}) => {
-            console.log('xauth payload', payload)
             state.xauth = payload
 
             sessionStorage.setItem('xauth', payload)
@@ -118,9 +117,12 @@ export const getMe = createAsyncThunk('getMe', async (info, { getState, dispatch
     // })
 })
 
-export const signIn = createAsyncThunk('signIn', async (info, { getState, dispatch }) => {
+export const startSession = response => dispatch => {
+    dispatch(setXAuth(response.headers.xauth))
+    dispatch(setProfile(response.data))
+}
 
-    console.log('thunk params', info)
+export const signIn = createAsyncThunk('signIn', async (info, { dispatch }) => {
 
     const {
         callback,
@@ -135,24 +137,9 @@ export const signIn = createAsyncThunk('signIn', async (info, { getState, dispat
             password
         })
 
-        const xauth = response.headers.xauth
-        const profile = response.data
-
-        dispatch(
-            setXAuth(
-                xauth
-            )
-        )
-
-        dispatch(
-            setProfile(
-                profile
-            )
-        )
-
+        dispatch(startSession(response))
         callback(true)
     } catch (err) {
-        console.log('error', err)
         callback(false)
     }
 })
@@ -162,7 +149,6 @@ export const getUsers = createAsyncThunk('getUsers', async (info, { getState, di
     console.log('thunk params', info)
 
     const {user: {xauth}} = getState()
-    console.log('getUsers', xauth)
 
     const {
         callback,
@@ -177,7 +163,6 @@ export const getUsers = createAsyncThunk('getUsers', async (info, { getState, di
                 xauth
             }
         })
-        console.log('thunk get users', response.data)
 
         dispatch(
             setUsers(

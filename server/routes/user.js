@@ -39,11 +39,8 @@ router.post('/signin', async (req, res) => {
     const email = body.email || body.ePosta
     const password = body.password || body.matrikul
 
-    console.log('sign body', body)
-
     User.findByCredentials(email, password).then((user) => {
 
-        console.log('found route', user)
         return user.generateAuthToken().then((xauth) => {
             res.header('xauth', xauth).send(user)
         })
@@ -101,8 +98,7 @@ router.post('/user/me/change-password', authenticate, async (req, res) => {
         return res.status(400).send({ errorMessage: 'Yeni şifre en az 4 karakter olmalıdır.' })
     }
 
-    const expectedPassword = req.user.sifre || req.user.matrikul
-    if (expectedPassword !== currentPassword) {
+    if (!req.user.matchesPassword(currentPassword)) {
         return res.status(400).send({ errorMessage: 'Mevcut şifre hatalı.' })
     }
 
@@ -225,7 +221,6 @@ router.patch('/user/:_id', authenticate, async (req, res) => {
 router.get('/users', authenticate, async (req, res) => {
 
     const users = await User.find({})
-    console.log('users found', users)
     res.send(users)
 });
 

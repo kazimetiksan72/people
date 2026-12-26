@@ -13,6 +13,7 @@ app.use(bodyParser.json({ limit: '10mb' }));
 
 const routeUser = require('./routes/user');
 app.use('/api',routeUser);
+app.use('/api/passkeys', require('./routes/passkey'))
 const routeEvent = require('./routes/event');
 app.use('/api', routeEvent);
 const routeTask = require('./routes/task');

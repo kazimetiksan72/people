@@ -2,9 +2,7 @@ const { User } = require('../models/user')
 
 const authenticate = (req, res, next) => {
 
-  console.log('authenticating user')
   const xauth = req.header('xauth')
-  console.log({ xauth })
 
   User.findByToken(xauth)
     .then((user) => {

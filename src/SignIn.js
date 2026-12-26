@@ -14,9 +14,12 @@ import Alert from "@mui/material/Alert";
 
 import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
+import KeyRoundedIcon from "@mui/icons-material/KeyRounded";
+import { browserSupportsWebAuthn } from "@simplewebauthn/browser";
 
 import { useNavigate } from "react-router-dom";
-import { signIn } from "./redux/requests";
+import { signIn, startSession } from "./redux/requests";
+import { signInWithPasskey } from "./api/passkeys";
 
 const SignIn = () => {
   const [userInfo, setUserInfo] = useState({ email: "", password: "" });
@@ -37,6 +40,22 @@ const SignIn = () => {
   const handlePasswordChange = (e) => {
     setUserInfo((p) => ({ ...p, password: e.target.value }));
     setErrorMessage("");
+  };
+
+  const handlePasskey = async () => {
+    setErrorMessage("");
+    setLoading(true);
+    try {
+      const response = await signInWithPasskey();
+      startSession(response);
+      navigate("/");
+    } catch (error) {
+      setErrorMessage(error.name === "NotAllowedError"
+        ? "Passkey seçilemedi veya işlem iptal edildi."
+        : "Passkey doğrulanamadı. Tekrar deneyin veya şifrenizle giriş yapın.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleSubmit = () => {
@@ -170,6 +189,19 @@ const SignIn = () => {
             >
               {loading ? "GİRİŞ YAPILIYOR..." : "GİRİŞ YAP"}
             </Button>
+
+            {browserSupportsWebAuthn() && (
+              <Button
+                size="large"
+                variant="outlined"
+                startIcon={<KeyRoundedIcon />}
+                disabled={loading}
+                onClick={handlePasskey}
+                sx={{ borderRadius: 1.25, py: 1.25, color: "#111827", borderColor: "#9CA3AF", textTransform: "none" }}
+              >
+                Passkey ile giriş
+              </Button>
+            )}
 
             <Box sx={{ mt: 0.75, textAlign: "center", fontSize: 12, color: "#9CA3AF" }}>
               © {year} Ayvalık İDA Muhterem Locası

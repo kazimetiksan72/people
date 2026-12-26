@@ -145,42 +145,20 @@ UserSchema.statics.findByToken = async function (xauth) {
     return Promise.reject()
   }
 
-  console.log('d', decoded)
-
-  console.log('will find one', {
-    _id: decoded._id,
-    xauth
-  })
-
   return User.findOne({
     _id: decoded._id,
     xauth
   })
 }
 
-UserSchema.statics.findByCredentials = function (email, password) {
-  const User = this
-  return User.findOne({ePosta: email})
-  .then((user) => {
+UserSchema.methods.matchesPassword = function (password) {
+  return typeof password === 'string' && password.length > 0 && password === (this.sifre || this.matrikul)
+}
 
-    console.log('found model', user)
-
-    if (!user) {
-      return Promise.reject()
-    }
-
-    return new Promise((resolve, reject) => {
-      const expectedPassword = user.sifre || user.matrikul
-
-      console.log('found model one', expectedPassword, password)
-
-      if (expectedPassword === password) {
-          return resolve(user)
-        } else {
-          return reject()
-        }
-      })
-  })
+UserSchema.statics.findByCredentials = async function (email, password) {
+  const user = await this.findOne({ ePosta: email })
+  if (!user?.matchesPassword(password)) throw new Error('Invalid credentials')
+  return user
 }
 
 // UserSchema.pre('save', function (next) {
