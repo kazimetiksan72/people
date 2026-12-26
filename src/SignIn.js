@@ -24,7 +24,7 @@ import { browserSupportsWebAuthn } from "@simplewebauthn/browser";
 
 import { useNavigate } from "react-router-dom";
 import { signIn, startSession } from "./redux/requests";
-import { listPasskeys, registerPasskey, signInWithPasskey } from "./api/passkeys";
+import { registerPasskey, shouldOfferPasskey, signInWithPasskey } from "./api/passkeys";
 
 const SignIn = () => {
   const [userInfo, setUserInfo] = useState({ email: "", password: "" });
@@ -97,8 +97,8 @@ const SignIn = () => {
           return;
         }
         if (browserSupportsWebAuthn()) {
-          const keys = await listPasskeys(xauth).catch(() => null);
-          if (Array.isArray(keys) && keys.length === 0) {
+          const showOffer = await shouldOfferPasskey(xauth).catch(() => false);
+          if (showOffer) {
             setOffer({ xauth });
             return;
           }
@@ -253,10 +253,10 @@ const SignIn = () => {
         maxWidth="xs"
         fullWidth
       >
-        <DialogTitle id="passkey-title">Passkey oluşturmak ister misiniz?</DialogTitle>
+        <DialogTitle id="passkey-title">Bu cihazda passkey oluşturmak ister misiniz?</DialogTitle>
         <DialogContent>
           <DialogContentText id="passkey-description">
-            Sonraki girişlerinizde yüz tanıma, parmak izi veya cihaz PIN’inizi kullanabilirsiniz.
+            Sonraki girişlerinizde Touch ID, Windows Hello veya cihazınızın ekran kilidini kullanabilirsiniz.
             Daha sonra Güvenlik ekranından da passkey ekleyebilirsiniz.
           </DialogContentText>
           {offer?.error && <Alert severity="error" sx={{ mt: 2 }}>{offer.error}</Alert>}
