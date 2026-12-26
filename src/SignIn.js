@@ -56,7 +56,7 @@ const SignIn = () => {
       startSession(response);
       navigate("/");
     } catch (error) {
-      setErrorMessage("Passkey ile giriş tamamlanamadı. Bu cihazda passkey yoksa e-posta ve şifrenizle giriş yapıp oluşturabilirsiniz.");
+      setErrorMessage("Şifresiz giriş tamamlanamadı. Bu cihazda şifresiz girişi açmak için e-posta ve şifrenizle giriş yapın.");
     } finally {
       setLoading(false);
     }
@@ -77,8 +77,8 @@ const SignIn = () => {
       setOffer({
         xauth: offer.xauth,
         error: error.name === "NotAllowedError"
-          ? "Passkey oluşturma işlemi iptal edildi veya süre doldu."
-          : "Passkey oluşturulamadı. Tekrar deneyebilir veya ana sayfaya geçebilirsiniz.",
+          ? "Kurulum iptal edildi veya süre doldu."
+          : "Şifresiz giriş açılamadı. Tekrar deneyebilir veya ana sayfaya geçebilirsiniz.",
       });
     }
   };
@@ -233,7 +233,7 @@ const SignIn = () => {
                 onClick={handlePasskey}
                 sx={{ borderRadius: 1.25, py: 1.25, color: "#111827", borderColor: "#9CA3AF", textTransform: "none" }}
               >
-                Passkey ile giriş
+                Şifresiz giriş
               </Button>
             )}
 
@@ -251,7 +251,7 @@ const SignIn = () => {
         maxWidth="xs"
         fullWidth
       >
-        <DialogTitle id="passkey-title">Bu cihazda passkey oluşturmak ister misiniz?</DialogTitle>
+        <DialogTitle id="passkey-title">Bu cihazda şifresiz girişi açmak ister misiniz?</DialogTitle>
         <DialogContent>
           <DialogContentText id="passkey-description">
             Sonraki girişlerinizde Face ID, parmak izi veya cihaz PIN’inizi kullanabilirsiniz.
@@ -265,7 +265,7 @@ const SignIn = () => {
           </Button>
           <Button variant="contained" disabled={offer?.saving} onClick={createPasskey}
             sx={{ textTransform: "none", bgcolor: "#111827" }}>
-            {offer?.saving ? "Oluşturuluyor..." : "Passkey oluştur"}
+            {offer?.saving ? "Açılıyor..." : "Şifresiz girişi aç"}
           </Button>
         </DialogActions>
       </Dialog>
