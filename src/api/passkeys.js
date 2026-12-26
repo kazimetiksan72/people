@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { startAuthentication, startRegistration } from '@simplewebauthn/browser'
+import { sendSignal, startAuthentication, startRegistration } from '@simplewebauthn/browser'
 
 const base = '/api/passkeys'
 
@@ -9,6 +9,17 @@ function rememberPasskey(credentialId) {
     localStorage.setItem('passkey:' + credentialId, '1')
   } catch {
     // Private browsing can restrict local storage.
+  }
+}
+
+function forgetPasskey(credentialID, rpID) {
+  try {
+    localStorage.removeItem('passkey:' + credentialID)
+  } catch {
+    // Storage restrictions must not prevent the browser notification.
+  }
+  if (typeof window.PublicKeyCredential?.signalUnknownCredential === 'function') {
+    sendSignal({ signalName: 'unknownCredential', rpID, credentialID }).catch(() => {})
   }
 }
 
@@ -27,9 +38,16 @@ export async function shouldOfferPasskey(xauth) {
 export async function signInWithPasskey() {
   const { data: { options, requestId } } = await axios.post(base + '/login/options')
   const response = await startAuthentication({ optionsJSON: options })
-  const session = await axios.post(base + '/login/verify', { requestId, response })
-  rememberPasskey(response.id)
-  return session
+  try {
+    const session = await axios.post(base + '/login/verify', { requestId, response })
+    rememberPasskey(response.id)
+    return session
+  } catch (error) {
+    if (error.response?.data?.code === 'UNKNOWN_PASSKEY') {
+      forgetPasskey(response.id, options.rpId)
+    }
+    throw error
+  }
 }
 
 export async function registerPasskey(xauth, currentPassword) {
@@ -49,9 +67,10 @@ export async function listPasskeys(xauth) {
 }
 
 export async function removePasskey(xauth, id, currentPassword) {
-  await axios.delete(base + '/' + encodeURIComponent(id), {
+  const response = await axios.delete(base + '/' + encodeURIComponent(id), {
     headers: { xauth },
     data: { currentPassword },
     timeout: 10000
   })
+  forgetPasskey(id, response.headers['x-passkey-rp-id'] || window.location.hostname)
 }

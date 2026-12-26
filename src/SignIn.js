@@ -58,7 +58,9 @@ const SignIn = () => {
       startSession(response);
       navigate("/");
     } catch (error) {
-      setErrorMessage("Şifresiz giriş tamamlanamadı. Bu cihazda şifresiz girişi açmak için e-posta ve şifrenizle giriş yapın.");
+      setErrorMessage(error.response?.data?.code === "UNKNOWN_PASSKEY"
+        ? "Bu giriş anahtarı artık geçerli değil. Şifrenizle giriş yapıp yeni bir anahtar oluşturun."
+        : "Şifresiz giriş tamamlanamadı. Bu cihazda şifresiz girişi açmak için e-posta ve şifrenizle giriş yapın.");
     } finally {
       setLoading(false);
     }

@@ -135,7 +135,8 @@ router.post('/register/verify', authenticate, async (req, res) => {
 
 router.delete('/:id', authenticate, checkPassword, async (req, res) => {
   const result = await Passkey.deleteOne({ _id: req.params.id, userId: req.user._id })
-  res.sendStatus(result.deletedCount ? 204 : 404)
+  if (!result.deletedCount) return res.sendStatus(404)
+  res.set('X-Passkey-RP-ID', rpID).sendStatus(204)
 })
 
 router.post('/login/options', async (req, res) => {
@@ -148,7 +149,8 @@ router.post('/login/verify', async (req, res) => {
   const { response } = req.body || {}
   if (!challenge || typeof response?.id !== 'string') return res.sendStatus(400)
   const key = await Passkey.findById(response.id)
-  if (!key || response.response?.userHandle !== userHandle(key.userId).toString('base64url')) {
+  if (!key) return res.status(400).send({ code: 'UNKNOWN_PASSKEY' })
+  if (response.response?.userHandle !== userHandle(key.userId).toString('base64url')) {
     return res.sendStatus(400)
   }
   const result = await verifyAuthenticationResponse({
