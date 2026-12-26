@@ -50,3 +50,11 @@ export async function listPasskeys(xauth) {
   const { data } = await axios.get(base, { headers: { xauth }, timeout: 5000 })
   return data
 }
+
+export async function removePasskey(xauth, id, currentPassword) {
+  await axios.delete(base + '/' + encodeURIComponent(id), {
+    headers: { xauth },
+    data: { currentPassword },
+    timeout: 10000
+  })
+}

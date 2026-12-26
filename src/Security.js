@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useRedux } from './redux/hooks'
 import MenuProfile from './MenuProfile'
+import PasskeyRemoval from './PasskeyRemoval'
 import { changeMyPassword, signOut } from './redux/requests'
 
 import {
@@ -285,6 +286,7 @@ const Security = () => {
             </Button>
           </Stack>
         </Paper>
+        <PasskeyRemoval xauth={xauth} />
       </Box>
     </Box>
   )
