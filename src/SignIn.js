@@ -56,9 +56,7 @@ const SignIn = () => {
       startSession(response);
       navigate("/");
     } catch (error) {
-      setErrorMessage(error.name === "NotAllowedError"
-        ? "Passkey seçilemedi veya işlem iptal edildi."
-        : "Passkey doğrulanamadı. Tekrar deneyin veya şifrenizle giriş yapın.");
+      setErrorMessage("Passkey ile giriş tamamlanamadı. Bu cihazda passkey yoksa e-posta ve şifrenizle giriş yapıp oluşturabilirsiniz.");
     } finally {
       setLoading(false);
     }
@@ -256,8 +254,8 @@ const SignIn = () => {
         <DialogTitle id="passkey-title">Bu cihazda passkey oluşturmak ister misiniz?</DialogTitle>
         <DialogContent>
           <DialogContentText id="passkey-description">
-            Sonraki girişlerinizde Touch ID, Windows Hello veya cihazınızın ekran kilidini kullanabilirsiniz.
-            Daha sonra Güvenlik ekranından da passkey ekleyebilirsiniz.
+            Sonraki girişlerinizde Face ID, parmak izi veya cihaz PIN’inizi kullanabilirsiniz.
+            Şimdi istemezseniz bir sonraki şifreli girişinizde tekrar soracağız.
           </DialogContentText>
           {offer?.error && <Alert severity="error" sx={{ mt: 2 }}>{offer.error}</Alert>}
         </DialogContent>

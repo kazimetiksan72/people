@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { platformAuthenticatorIsAvailable, startAuthentication, startRegistration } from '@simplewebauthn/browser'
+import { startAuthentication, startRegistration } from '@simplewebauthn/browser'
 
 const base = '/api/passkeys'
 
@@ -17,13 +17,10 @@ export async function shouldOfferPasskey(xauth) {
   if (!Array.isArray(keys)) return false
   if (keys.length === 0) return true
 
-  const mobile = navigator.userAgentData?.mobile ?? /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
-  if (mobile || !await platformAuthenticatorIsAvailable()) return false
-
   try {
     return !keys.some(key => localStorage.getItem('passkey:' + key._id) === '1')
   } catch {
-    return false
+    return true
   }
 }
 
