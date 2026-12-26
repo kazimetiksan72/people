@@ -138,7 +138,7 @@ export const signIn = createAsyncThunk('signIn', async (info, { dispatch }) => {
         })
 
         dispatch(startSession(response))
-        callback(true)
+        callback(true, response.headers.xauth)
     } catch (err) {
         callback(false)
     }

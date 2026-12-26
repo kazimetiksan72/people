@@ -11,6 +11,11 @@ import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import Box from "@mui/material/Box";
 import Alert from "@mui/material/Alert";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogContentText from "@mui/material/DialogContentText";
+import DialogActions from "@mui/material/DialogActions";
 
 import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
@@ -19,13 +24,14 @@ import { browserSupportsWebAuthn } from "@simplewebauthn/browser";
 
 import { useNavigate } from "react-router-dom";
 import { signIn, startSession } from "./redux/requests";
-import { signInWithPasskey } from "./api/passkeys";
+import { listPasskeys, registerPasskey, signInWithPasskey } from "./api/passkeys";
 
 const SignIn = () => {
   const [userInfo, setUserInfo] = useState({ email: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [offer, setOffer] = useState(null);
 
   const navigate = useNavigate();
   const year = useMemo(() => new Date().getFullYear(), []);
@@ -58,18 +64,46 @@ const SignIn = () => {
     }
   };
 
+  const finishSignIn = () => {
+    setOffer(null);
+    setUserInfo({ email: "", password: "" });
+    navigate("/", { replace: true });
+  };
+
+  const createPasskey = async () => {
+    setOffer({ ...offer, saving: true });
+    try {
+      await registerPasskey(offer.xauth, userInfo.password);
+      finishSignIn();
+    } catch (error) {
+      setOffer({
+        xauth: offer.xauth,
+        error: error.name === "NotAllowedError"
+          ? "Passkey oluşturma işlemi iptal edildi veya süre doldu."
+          : "Passkey oluşturulamadı. Tekrar deneyebilir veya ana sayfaya geçebilirsiniz.",
+      });
+    }
+  };
+
   const handleSubmit = () => {
     setErrorMessage("");
     setLoading(true);
     signIn({
       ...userInfo,
-      callback: (ok) => {
-        setLoading(false);
-        if (ok) {
-          navigate("/");
-        } else {
+      callback: async (ok, xauth) => {
+        if (!ok) {
+          setLoading(false);
           setErrorMessage("E-posta veya şifre hatalı.");
+          return;
         }
+        if (browserSupportsWebAuthn()) {
+          const keys = await listPasskeys(xauth).catch(() => null);
+          if (Array.isArray(keys) && keys.length === 0) {
+            setOffer({ xauth });
+            return;
+          }
+        }
+        finishSignIn();
       },
     });
   };
@@ -136,6 +170,7 @@ const SignIn = () => {
 
             <TextField
               label="E-posta"
+              disabled={loading}
               variant="outlined"
               fullWidth
               value={userInfo.email}
@@ -154,6 +189,7 @@ const SignIn = () => {
             <FormControl variant="outlined" fullWidth>
               <InputLabel>Şifre</InputLabel>
               <OutlinedInput
+                disabled={loading}
                 type={showPassword ? "text" : "password"}
                 value={userInfo.password}
                 onChange={handlePasswordChange}
@@ -209,6 +245,32 @@ const SignIn = () => {
           </Box>
         </Paper>
       </Box>
+      <Dialog
+        open={Boolean(offer)}
+        onClose={offer?.saving ? undefined : finishSignIn}
+        aria-labelledby="passkey-title"
+        aria-describedby="passkey-description"
+        maxWidth="xs"
+        fullWidth
+      >
+        <DialogTitle id="passkey-title">Passkey oluşturmak ister misiniz?</DialogTitle>
+        <DialogContent>
+          <DialogContentText id="passkey-description">
+            Sonraki girişlerinizde yüz tanıma, parmak izi veya cihaz PIN’inizi kullanabilirsiniz.
+            Daha sonra Güvenlik ekranından da passkey ekleyebilirsiniz.
+          </DialogContentText>
+          {offer?.error && <Alert severity="error" sx={{ mt: 2 }}>{offer.error}</Alert>}
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2, flexWrap: "wrap", gap: 1 }}>
+          <Button disabled={offer?.saving} onClick={finishSignIn} sx={{ textTransform: "none" }}>
+            Şimdi değil
+          </Button>
+          <Button variant="contained" disabled={offer?.saving} onClick={createPasskey}
+            sx={{ textTransform: "none", bgcolor: "#111827" }}>
+            {offer?.saving ? "Oluşturuluyor..." : "Passkey oluştur"}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 };

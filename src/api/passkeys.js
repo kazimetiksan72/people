@@ -20,7 +20,7 @@ export async function registerPasskey(xauth, currentPassword) {
 }
 
 export async function listPasskeys(xauth) {
-  const { data } = await axios.get(base, { headers: { xauth } })
+  const { data } = await axios.get(base, { headers: { xauth }, timeout: 5000 })
   return data
 }
 
