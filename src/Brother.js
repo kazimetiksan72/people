@@ -396,7 +396,9 @@ export default function Brother() {
     return <Navigate to="/signin" replace />
   }
 
-  const user = users.find((u) => u.matrikul === matrikul)
+  const user = matrikul
+    ? users.find(u => u.matrikul === matrikul)
+    : users.find(u => u._id === profile?._id)
   const isLoading = users.length === 0
 
   if (isLoading) {
@@ -437,9 +439,9 @@ export default function Brother() {
   const waLink = waNumber ? `https://wa.me/${waNumber}` : ''
   const avatarSrc = user.photoUrl
     ? `${user.photoUrl}?v=${encodeURIComponent(user.updatedAt || '')}`
-    : `/images/${safeText(user.matrikul)}.${user.photoExt || 'jpg'}?v=${encodeURIComponent(user.updatedAt || '')}`
+    : user.matrikul && `/images/${safeText(user.matrikul)}.${user.photoExt || 'jpg'}?v=${encodeURIComponent(user.updatedAt || '')}`
   const isAdmin = profile?.role === 'admin'
-  const isOwnProfile = Boolean(profile?.matrikul) && String(profile.matrikul) === String(user.matrikul)
+  const isOwnProfile = Boolean(profile?._id) && profile._id === user._id
   const canEditProfile = isAdmin || isOwnProfile
   const childrenDisplayText = getChildrenDisplayText(user)
   const canDeleteAsKazim = String(profile?.ePosta || '').trim().toLowerCase() === 'kazim@pikselmutfak.com'

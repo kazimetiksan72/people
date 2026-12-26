@@ -1,5 +1,6 @@
 import { useMemo, useEffect, useState } from 'react'
 import { useRedux } from './redux/hooks'
+import MenuProfile from './MenuProfile'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { getUsers, signOut } from './redux/requests'
 
@@ -245,9 +246,7 @@ const NeverBrotherDies = () => {
           onClose={() => setMenuOpen(false)}
         >
           <Box sx={{ width: 280, p: 1.2, height: '100%', display: 'flex', flexDirection: 'column' }} role="presentation">
-            <Typography sx={{ ...fontStyle(900), fontSize: 19, px: 1.2, py: 0.8 }}>
-              Menü
-            </Typography>
+            <MenuProfile />
             <List>
               <ListItem disablePadding>
                 <ListItemButton onClick={() => {

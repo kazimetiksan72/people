@@ -53,6 +53,7 @@ const App = () => {
             <Route path='/documents' element={<Documents />} />
             <Route path='/teneu-blanche' element={<Navigate to='/medya' replace />} />
             <Route path='/brother/:matrikul' element={<Brother />} />
+            <Route path='/profilim' element={<Brother />} />
             <Route path='/signin' element={<SignIn />} />
             <Route path='*' element={<SignIn />} />
           </Routes>

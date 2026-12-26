@@ -1,6 +1,7 @@
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRedux } from './redux/hooks'
+import MenuProfile from './MenuProfile'
 import { signOut } from './redux/requests'
 import axios from 'axios'
 
@@ -447,9 +448,7 @@ const Events = () => {
         onClose={() => setMenuOpen(false)}
       >
         <Box sx={{ width: 280, p: 1.2, height: '100%', display: 'flex', flexDirection: 'column' }} role="presentation">
-          <Typography sx={{ ...fontStyle(900), fontSize: 19, px: 1.2, py: 0.8 }}>
-            Menü
-          </Typography>
+          <MenuProfile />
           <List>
             <ListItem disablePadding>
               <ListItemButton onClick={() => {

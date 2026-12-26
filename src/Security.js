@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useRedux } from './redux/hooks'
+import MenuProfile from './MenuProfile'
 import { changeMyPassword, signOut } from './redux/requests'
-import PasskeySettings from './PasskeySettings'
 
 import {
   Alert,
@@ -123,9 +123,7 @@ const Security = () => {
           onClose={() => setMenuOpen(false)}
         >
           <Box sx={{ width: 280, p: 1.2, height: '100%', display: 'flex', flexDirection: 'column' }} role="presentation">
-            <Typography sx={{ ...fontStyle(900), fontSize: 19, px: 1.2, py: 0.8 }}>
-              Menü
-            </Typography>
+            <MenuProfile />
             <List>
               <ListItem disablePadding>
                 <ListItemButton onClick={() => {
@@ -229,7 +227,6 @@ const Security = () => {
       </Box>
 
       <Box sx={{ width: '100%', maxWidth: 760, mx: 'auto', px: { xs: 1.4, md: 2.4 } }}>
-        <PasskeySettings xauth={xauth} />
         <Paper
           elevation={0}
           sx={{
